@@ -23,6 +23,13 @@ def _resolve_database_url() -> str:
         db_path = BASE_DIR / "backend" / "instance" / "hpc_diabetes.db"
         db_path.parent.mkdir(parents=True, exist_ok=True)
         return f"sqlite:///{db_path.as_posix()}"
+    if url.startswith("sqlite:///") and not url.startswith("sqlite:////"):
+        rel = url[len("sqlite:///") :]
+        # Avoid ambiguous relative instance paths across CLI vs module entrypoints
+        if ":" not in rel and not rel.startswith("/"):
+            db_path = BASE_DIR / "backend" / "instance" / Path(rel).name
+            db_path.parent.mkdir(parents=True, exist_ok=True)
+            return f"sqlite:///{db_path.as_posix()}"
     if url.startswith("postgres://"):
         return url.replace("postgres://", "postgresql://", 1)
     return url

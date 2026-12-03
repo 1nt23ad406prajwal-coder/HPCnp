@@ -15,11 +15,14 @@ def get_mongo_db():
     uri = current_app.config.get("MONGODB_URI", "")
     if not uri:
         return None
-    if _MONGO_CLIENT is None or _MONGO_URI_CACHED != uri:
-        _MONGO_CLIENT = MongoClient(uri, serverSelectionTimeoutMS=5000)
-        _MONGO_URI_CACHED = uri
-    db_name = current_app.config.get("MONGODB_DB_NAME", "glucohpc")
-    return _MONGO_CLIENT[db_name]
+    try:
+        if _MONGO_CLIENT is None or _MONGO_URI_CACHED != uri:
+            _MONGO_CLIENT = MongoClient(uri, serverSelectionTimeoutMS=5000)
+            _MONGO_URI_CACHED = uri
+        db_name = current_app.config.get("MONGODB_DB_NAME", "glucohpc")
+        return _MONGO_CLIENT[db_name]
+    except Exception:
+        return None
 
 
 def ping_mongo() -> Dict[str, Any]:

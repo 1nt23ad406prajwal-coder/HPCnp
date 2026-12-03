@@ -99,6 +99,18 @@ def list_patients():
         query = query.filter(Patient.assigned_doctor_id == doctor_id)
 
     patients = query.order_by(Patient.created_at.desc()).all()
+    if not patients and user.role == "user":
+        self_patient = Patient(
+            patient_uid=_generate_patient_uid(),
+            hospital_id=user.hospital_id,
+            created_by_user_id=user.id,
+            full_name=user.full_name,
+            contact_email=user.email,
+            is_synthetic=True,
+        )
+        db.session.add(self_patient)
+        db.session.commit()
+        patients = [self_patient]
     if search:
         patients = [
             p

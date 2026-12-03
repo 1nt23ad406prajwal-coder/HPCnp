@@ -1,5 +1,12 @@
-import os
+import sys
 from pathlib import Path
+
+# Allow running `python backend/app.py` directly without PYTHONPATH=.
+_ROOT = Path(__file__).resolve().parent.parent
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
+
+import os
 from flask import Flask, jsonify, send_from_directory
 from werkzeug.exceptions import HTTPException
 
@@ -100,11 +107,18 @@ def create_app(config_class=Config) -> Flask:
 
     with app.app_context():
         db.create_all()
+        if not app.config.get("TESTING"):
+            from backend.models import MLModel, User
+
+            if User.query.count() == 0 or MLModel.query.count() == 0:
+                from backend.seed import seed_database
+
+                seed_database(train_initial_models=True, existing_app=app)
 
     return app
 
 
-app = create_app()
+app = create_app() if "pytest" not in sys.modules else None
 
 if __name__ == "__main__":
     port = int(os.getenv("PORT", "5000"))

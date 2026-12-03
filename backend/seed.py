@@ -1,8 +1,7 @@
+from pathlib import Path
+from datetime import datetime, timezone
 import json
 import uuid
-from datetime import datetime, timezone
-from pathlib import Path
-from backend.app import create_app
 from backend.extensions import db
 from backend.models import (
     Dataset,
@@ -23,8 +22,13 @@ from ml.model_registry import ModelRegistryStore
 from ml.train_model import train_and_evaluate_models
 
 
-def seed_database(train_initial_models: bool = True) -> None:
-    app = create_app()
+def seed_database(train_initial_models: bool = True, existing_app=None) -> None:
+    if existing_app is not None:
+        app = existing_app
+    else:
+        from backend.app import create_app
+
+        app = create_app()
     with app.app_context():
         db.create_all()
 
