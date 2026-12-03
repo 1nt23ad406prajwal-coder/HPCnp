@@ -1,0 +1,21 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+  .card {
+    @apply bg-white rounded-xl border border-slate-200/80 shadow-sm;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-medical-600 text-white font-medium text-sm hover:bg-medical-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-white border border-slate-300 text-slate-700 font-medium text-sm hover:bg-slate-50 transition-colors disabled:opacity-50;
+  }
+  .btn-navy {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-navy-800 text-white font-medium text-sm hover:bg-navy-900 transition-colors disabled:opacity-50;
+  }
+  .input-field {
+    @apply w-full px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-medical-500/30 focus:border-medical-500 transition;
+  }
+}

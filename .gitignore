@@ -1,0 +1,65 @@
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+*.key
+*.pem
+kaggle.json
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+env/
+ENV/
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# Database & Local Patient/Hospital Data
+*.db
+*.sqlite
+*.sqlite3
+backend/instance/
+instance/
+migrations/versions/*.pyc
+
+# Datasets & Uploaded CSVs (protect sensitive hospital/patient data)
+dataset/uploads/
+dataset/*.csv
+!dataset/sample_synthetic_diabetes.csv
+*.csv
+!dataset/sample_synthetic_diabetes.csv
+
+# Trained Model Artifacts & Caches (large binaries)
+ml/saved_models/*.joblib
+ml/saved_models/*.pkl
+ml/saved_models/*.json
+ml/dataset_configs.json
+!ml/saved_models/.gitkeep
+
+# Generated Reports & Logs
+reports/generated/
+*.pdf
+!docs/*.pdf
+*.log
+logs/
+
+# Frontend / Node
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+npm-debug.log*
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
