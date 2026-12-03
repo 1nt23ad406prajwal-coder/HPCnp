@@ -10,16 +10,10 @@ const PORTALS = {
   user: {
     title: 'User Login Portal',
     subtitle: 'Upload your health details, check diabetes risk, get reduction advice & doctor referrals',
-    demoLabel: 'Fill Demo User',
-    demoUser: 'user_demo',
-    demoPass: 'UserPass123!',
   },
   doctor: {
     title: 'Doctor Login Portal',
     subtitle: 'Review escalated high-risk cases, manage datasets/models & HPC benchmarks',
-    demoLabel: 'Fill Demo Doctor',
-    demoUser: 'dr_sharma',
-    demoPass: 'DoctorPass123!',
   },
 }
 
@@ -151,27 +145,13 @@ export default function LoginPage() {
             </button>
           </form>
 
-          <div className="pt-3 border-t border-slate-200 flex items-center justify-between gap-2">
-            <span className="text-xs text-slate-500">Demo {portal} credentials:</span>
-            <button
-              type="button"
-              onClick={() => {
-                setUsername(cfg.demoUser)
-                setPassword(cfg.demoPass)
-              }}
-              className="px-3 py-1.5 rounded-lg border border-slate-200 hover:border-medical-500 hover:bg-medical-50 text-xs font-semibold text-slate-700 transition"
-            >
-              {cfg.demoLabel}
-            </button>
-          </div>
-
-          <p className="text-center text-xs text-slate-600">
+          <p className="text-center text-xs text-slate-600 pt-2 border-t border-slate-100">
             New {portal === 'doctor' ? 'doctor' : 'user'}?{' '}
             <Link
               to={`/register?role=${portal}`}
               className="text-medical-600 font-semibold hover:underline"
             >
-              Create a {portal === 'doctor' ? 'Doctor' : 'User'} account
+              Register first, then sign in
             </Link>
           </p>
         </div>

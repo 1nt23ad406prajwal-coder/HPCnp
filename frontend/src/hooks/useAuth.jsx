@@ -3,10 +3,14 @@ import api from '../services/api'
 
 const AuthContext = createContext(null)
 
+// Clear any legacy persistent localStorage session so users sign in explicitly per browser session
+localStorage.removeItem('glucohpc_token')
+localStorage.removeItem('glucohpc_user')
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
     try {
-      const raw = localStorage.getItem('glucohpc_user')
+      const raw = sessionStorage.getItem('glucohpc_user')
       return raw ? JSON.parse(raw) : null
     } catch {
       return null
@@ -15,7 +19,7 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    const token = localStorage.getItem('glucohpc_token')
+    const token = sessionStorage.getItem('glucohpc_token')
     if (!token) {
       setLoading(false)
       return
@@ -24,11 +28,11 @@ export function AuthProvider({ children }) {
       .get('/me')
       .then((res) => {
         setUser(res.data.user)
-        localStorage.setItem('glucohpc_user', JSON.stringify(res.data.user))
+        sessionStorage.setItem('glucohpc_user', JSON.stringify(res.data.user))
       })
       .catch(() => {
-        localStorage.removeItem('glucohpc_token')
-        localStorage.removeItem('glucohpc_user')
+        sessionStorage.removeItem('glucohpc_token')
+        sessionStorage.removeItem('glucohpc_user')
         setUser(null)
       })
       .finally(() => setLoading(false))
@@ -36,17 +40,18 @@ export function AuthProvider({ children }) {
 
   const login = async (credentials) => {
     const res = await api.post('/login', credentials)
-    localStorage.setItem('glucohpc_token', res.data.token)
-    localStorage.setItem('glucohpc_user', JSON.stringify(res.data.user))
+    sessionStorage.setItem('glucohpc_token', res.data.token)
+    sessionStorage.setItem('glucohpc_user', JSON.stringify(res.data.user))
     setUser(res.data.user)
     return res.data.user
   }
 
   const register = async (payload) => {
+    // Register account only — do NOT auto-login; user must sign in explicitly after registering
     const res = await api.post('/register', payload)
-    localStorage.setItem('glucohpc_token', res.data.token)
-    localStorage.setItem('glucohpc_user', JSON.stringify(res.data.user))
-    setUser(res.data.user)
+    sessionStorage.removeItem('glucohpc_token')
+    sessionStorage.removeItem('glucohpc_user')
+    setUser(null)
     return res.data.user
   }
 
@@ -56,8 +61,8 @@ export function AuthProvider({ children }) {
     } catch {
       // ignore network/logout token errors
     } finally {
-      localStorage.removeItem('glucohpc_token')
-      localStorage.removeItem('glucohpc_user')
+      sessionStorage.removeItem('glucohpc_token')
+      sessionStorage.removeItem('glucohpc_user')
       setUser(null)
     }
   }

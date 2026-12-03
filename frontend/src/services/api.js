@@ -6,7 +6,7 @@ const api = axios.create({
 })
 
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('glucohpc_token')
+  const token = sessionStorage.getItem('glucohpc_token')
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
   }
@@ -18,10 +18,10 @@ api.interceptors.response.use(
   (error) => {
     if (error.response?.status === 401) {
       const path = window.location.pathname
-      if (path !== '/login' && path !== '/register' && path !== '/') {
-        localStorage.removeItem('glucohpc_token')
-        localStorage.removeItem('glucohpc_user')
-        window.location.href = '/login'
+      if (!path.startsWith('/login') && path !== '/register' && path !== '/') {
+        sessionStorage.removeItem('glucohpc_token')
+        sessionStorage.removeItem('glucohpc_user')
+        window.location.href = '/login/user'
       }
     }
     return Promise.reject(error)

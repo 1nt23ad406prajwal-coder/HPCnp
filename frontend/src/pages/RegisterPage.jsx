@@ -30,8 +30,8 @@ export default function RegisterPage() {
     setSubmitting(true)
     try {
       const created = await register(form)
-      addToast('Account created and signed in.', 'success')
-      navigate(created.role === 'doctor' ? '/consultations' : '/predict')
+      addToast('Registration successful! Please sign in with your new account.', 'success')
+      navigate(`/login/${created.role}`)
     } catch (err) {
       addToast(extractErrorMessage(err, 'Registration failed.'), 'error')
     } finally {
