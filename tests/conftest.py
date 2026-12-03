@@ -13,6 +13,7 @@ def app(tmp_path):
         TESTING = True
         SQLALCHEMY_DATABASE_URI = f"sqlite:///{(tmp_path / 'test.db').as_posix()}"
         UPLOAD_FOLDER = str(tmp_path / "uploads")
+        IMAGE_UPLOAD_FOLDER = str(tmp_path / "images")
         MODEL_STORAGE_DIR = str(tmp_path / "saved_models")
         REPORT_STORAGE_DIR = str(tmp_path / "reports")
         DATASET_CONFIG_PATH = str(tmp_path / "dataset_configs.json")

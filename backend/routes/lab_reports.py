@@ -86,6 +86,7 @@ def create_lab_report():
         parameters_json=json.dumps(cleaned_params),
         units_json=json.dumps(units),
         reference_ranges_json=json.dumps(reference_ranges),
+        image_filename=(data.get("image_filename") or "").strip() or None,
         notes=(data.get("notes") or "").strip() or None,
     )
     db.session.add(report)

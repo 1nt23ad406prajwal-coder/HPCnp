@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { FlaskConical, Plus } from 'lucide-react'
+import { FlaskConical, ImagePlus, Plus } from 'lucide-react'
 import Layout from '../components/Layout'
 import LoadingSpinner from '../components/LoadingSpinner'
+import AuthImage from '../components/AuthImage'
 import api, { extractErrorMessage } from '../services/api'
 import { useToast } from '../hooks/useToast'
 
@@ -29,6 +30,8 @@ export default function LabReportsPage() {
   const [customParamName, setCustomParamName] = useState('')
   const [customParamVal, setCustomParamVal] = useState('')
   const [customParamUnit, setCustomParamUnit] = useState('')
+  const [imageFilename, setImageFilename] = useState('')
+  const [uploadingImage, setUploadingImage] = useState(false)
   const [notes, setNotes] = useState('')
 
   const { addToast } = useToast()
@@ -53,6 +56,25 @@ export default function LabReportsPage() {
   useEffect(() => {
     loadData()
   }, [loadData])
+
+  const handleImageUpload = async (e) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    const fd = new FormData()
+    fd.append('image', file)
+    setUploadingImage(true)
+    try {
+      const res = await api.post('/uploads/image', fd, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      })
+      setImageFilename(res.data.image_filename)
+      addToast('Lab report image attached.', 'success')
+    } catch (err) {
+      addToast(extractErrorMessage(err, 'Image upload failed.'), 'error')
+    } finally {
+      setUploadingImage(false)
+    }
+  }
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -92,6 +114,7 @@ export default function LabReportsPage() {
         parameters,
         units,
         reference_ranges,
+        image_filename: imageFilename || null,
         notes,
       })
       addToast('Laboratory report saved.', 'success')
@@ -99,6 +122,7 @@ export default function LabReportsPage() {
       setCustomParamName('')
       setCustomParamVal('')
       setCustomParamUnit('')
+      setImageFilename('')
       setNotes('')
       loadData()
     } catch (err) {
@@ -209,6 +233,29 @@ export default function LabReportsPage() {
             </div>
 
             <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center gap-1.5">
+                <ImagePlus className="w-3.5 h-3.5 text-medical-600" /> Upload Lab Report Image (optional)
+              </label>
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/bmp"
+                className="input-field text-xs"
+                onChange={handleImageUpload}
+                disabled={uploadingImage}
+              />
+              {uploadingImage && <p className="text-[11px] text-medical-600 mt-1">Uploading image...</p>}
+              {imageFilename && (
+                <div className="mt-2">
+                  <AuthImage
+                    filename={imageFilename}
+                    alt="Uploaded lab attachment"
+                    className="max-h-36 rounded-lg border border-slate-200 object-contain"
+                  />
+                </div>
+              )}
+            </div>
+
+            <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">Optional Notes</label>
               <textarea
                 rows={2}
@@ -253,6 +300,13 @@ export default function LabReportsPage() {
                       </span>
                     ))}
                   </div>
+                  {rep.image_filename && (
+                    <AuthImage
+                      filename={rep.image_filename}
+                      alt="Lab report scan"
+                      className="max-h-40 rounded-lg border border-slate-200 object-contain"
+                    />
+                  )}
                   {rep.notes && <p className="text-xs text-slate-500 italic">Note: {rep.notes}</p>}
                 </div>
               ))}

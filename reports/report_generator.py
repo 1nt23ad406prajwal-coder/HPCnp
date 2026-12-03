@@ -208,6 +208,20 @@ def generate_prediction_pdf(
             story.append(Spacer(1, 4))
             story.append(Paragraph(explanation["disclaimer"], small))
 
+    # Post-Prediction Educational Suggestions
+    suggestions = prediction_data.get("suggestions") or []
+    if suggestions:
+        story.append(Paragraph("Educational Recommendations & Next Steps", h2))
+        for sug in suggestions:
+            story.append(
+                Paragraph(
+                    f"<b>[{sug.get('category', 'Guidance')}] {sug.get('title', '')}:</b> "
+                    f"{sug.get('detail', '')}",
+                    body,
+                )
+            )
+            story.append(Spacer(1, 3))
+
     # Medical Disclaimer Box
     story.append(Spacer(1, 10))
     disclaimer_text = (

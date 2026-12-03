@@ -15,16 +15,19 @@ from backend.routes.models_ml import models_bp
 from backend.routes.patients import patients_bp
 from backend.routes.predictions import predictions_bp
 from backend.routes.reports import reports_bp
+from backend.routes.uploads import uploads_bp
+from backend.services.mongo_service import attach_mongo_sync_listeners, ping_mongo
 
 
 def create_app(config_class=Config) -> Flask:
     app = Flask(__name__)
     app.config.from_object(config_class)
 
-    for folder_key in ("UPLOAD_FOLDER", "MODEL_STORAGE_DIR", "REPORT_STORAGE_DIR"):
+    for folder_key in ("UPLOAD_FOLDER", "IMAGE_UPLOAD_FOLDER", "MODEL_STORAGE_DIR", "REPORT_STORAGE_DIR"):
         Path(app.config[folder_key]).mkdir(parents=True, exist_ok=True)
 
     db.init_app(app)
+    attach_mongo_sync_listeners(db)
     migrate.init_app(app, db, directory=str(Path(app.config["BASE_DIR"]) / "backend" / "migrations"))
     cors.init_app(
         app,
@@ -43,10 +46,20 @@ def create_app(config_class=Config) -> Flask:
     app.register_blueprint(hpc_bp)
     app.register_blueprint(analytics_bp)
     app.register_blueprint(reports_bp)
+    app.register_blueprint(uploads_bp)
 
     @app.route("/api/health", methods=["GET"])
     def health():
-        return jsonify({"status": "ok", "service": "GlucoHPC Diabetes Risk Prediction API"}), 200
+        return (
+            jsonify(
+                {
+                    "status": "ok",
+                    "service": "GlucoHPC Diabetes Risk Prediction API",
+                    "mongodb": ping_mongo(),
+                }
+            ),
+            200,
+        )
 
     @app.errorhandler(413)
     def file_too_large(_err):

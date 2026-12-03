@@ -55,6 +55,10 @@ def run_prediction():
         return jsonify({"error": f"Prediction failed: {exc}"}), 500
 
     explanation = result.get("explanation")
+    suggestions = result.get("suggestions") or []
+    image_filename = (data.get("image_filename") or "").strip() or (
+        lab_report.image_filename if lab_report else None
+    )
     prediction = Prediction(
         prediction_uid=f"PRED-{uuid.uuid4().hex[:8].upper()}",
         patient_id=patient.id,
@@ -68,6 +72,8 @@ def run_prediction():
         probability=result["probability"],
         explanation_json=json.dumps(explanation) if explanation else None,
         explanation_method=explanation.get("method") if explanation else None,
+        suggestions_json=json.dumps(suggestions),
+        image_filename=image_filename,
     )
     db.session.add(prediction)
     db.session.commit()

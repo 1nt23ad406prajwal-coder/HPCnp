@@ -186,6 +186,7 @@ class LabReport(db.Model):
     parameters_json = db.Column(db.Text, nullable=False, default="{}")
     units_json = db.Column(db.Text, nullable=True, default="{}")
     reference_ranges_json = db.Column(db.Text, nullable=True, default="{}")
+    image_filename = db.Column(db.String(255), nullable=True)
     notes = db.Column(db.Text, nullable=True)
     created_at = db.Column(db.DateTime(timezone=True), default=utcnow, nullable=False)
     updated_at = db.Column(db.DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False)
@@ -215,6 +216,8 @@ class LabReport(db.Model):
             "parameters": self.get_parameters(),
             "units": self.get_units(),
             "reference_ranges": self.get_reference_ranges(),
+            "image_filename": self.image_filename,
+            "image_url": f"/api/uploads/images/{self.image_filename}" if self.image_filename else None,
             "notes": self.notes,
             "created_at": self.created_at.isoformat() if self.created_at else None,
         }
@@ -460,6 +463,8 @@ class Prediction(db.Model):
     probability = db.Column(db.Float, nullable=True)
     explanation_json = db.Column(db.Text, nullable=True)
     explanation_method = db.Column(db.String(80), nullable=True)
+    suggestions_json = db.Column(db.Text, nullable=True)
+    image_filename = db.Column(db.String(255), nullable=True)
     created_at = db.Column(db.DateTime(timezone=True), default=utcnow, nullable=False)
 
     patient = db.relationship("Patient", back_populates="predictions")
@@ -484,6 +489,9 @@ class Prediction(db.Model):
             "is_calibrated": self.model.is_calibrated if self.model else False,
             "explanation": json.loads(self.explanation_json) if self.explanation_json else None,
             "explanation_method": self.explanation_method,
+            "suggestions": json.loads(self.suggestions_json) if self.suggestions_json else [],
+            "image_filename": self.image_filename,
+            "image_url": f"/api/uploads/images/{self.image_filename}" if self.image_filename else None,
             "created_at": self.created_at.isoformat() if self.created_at else None,
         }
 

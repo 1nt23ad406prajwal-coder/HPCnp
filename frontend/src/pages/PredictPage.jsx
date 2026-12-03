@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Activity, Download, Sparkles } from 'lucide-react'
+import { Activity, Download, ImagePlus, Lightbulb, Sparkles } from 'lucide-react'
 import Layout from '../components/Layout'
 import LoadingSpinner from '../components/LoadingSpinner'
+import AuthImage from '../components/AuthImage'
 import ShapContributionChart from '../charts/ShapContributionChart'
 import api, { downloadPredictionReportPdf, extractErrorMessage } from '../services/api'
 import { useToast } from '../hooks/useToast'
@@ -16,6 +17,8 @@ export default function PredictPage() {
   const [selectedLabReportId, setSelectedLabReportId] = useState('')
   const [selectedModelId, setSelectedModelId] = useState('')
   const [featureValues, setFeatureValues] = useState({})
+  const [imageFilename, setImageFilename] = useState('')
+  const [uploadingImage, setUploadingImage] = useState(false)
   const [predictionResult, setPredictionResult] = useState(null)
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
@@ -87,6 +90,25 @@ export default function PredictPage() {
     setFeatureValues(updated)
   }
 
+  const handleImageUpload = async (e) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    const fd = new FormData()
+    fd.append('image', file)
+    setUploadingImage(true)
+    try {
+      const res = await api.post('/uploads/image', fd, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      })
+      setImageFilename(res.data.image_filename)
+      addToast('Input image uploaded and attached.', 'success')
+    } catch (err) {
+      addToast(extractErrorMessage(err, 'Image upload failed.'), 'error')
+    } finally {
+      setUploadingImage(false)
+    }
+  }
+
   const handleSubmit = async (e) => {
     e.preventDefault()
     if (!selectedPatientId || !selectedModel) {
@@ -107,6 +129,7 @@ export default function PredictPage() {
         patient_id: Number(selectedPatientId),
         model_id: Number(selectedModelId),
         lab_report_id: selectedLabReportId ? Number(selectedLabReportId) : null,
+        image_filename: imageFilename || null,
         input_parameters: featureValues,
       })
       setPredictionResult(res.data.prediction)
@@ -229,6 +252,29 @@ export default function PredictPage() {
                 })}
               </div>
 
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center gap-1.5">
+                  <ImagePlus className="w-3.5 h-3.5 text-medical-600" /> Upload Blood Test / Report Image (optional)
+                </label>
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/bmp"
+                  className="input-field text-xs"
+                  onChange={handleImageUpload}
+                  disabled={uploadingImage}
+                />
+                {uploadingImage && <p className="text-[11px] text-medical-600 mt-1">Uploading image...</p>}
+                {imageFilename && (
+                  <div className="mt-2">
+                    <AuthImage
+                      filename={imageFilename}
+                      alt="Uploaded prediction reference"
+                      className="max-h-36 rounded-lg border border-slate-200 object-contain"
+                    />
+                  </div>
+                )}
+              </div>
+
               <button type="submit" disabled={submitting} className="btn-primary w-full">
                 {submitting ? 'Running Model & SHAP...' : 'Run Risk Prediction'}
               </button>
@@ -300,6 +346,43 @@ export default function PredictPage() {
                   <p className="text-xs text-slate-500 italic">
                     {predictionResult.explanation.disclaimer}
                   </p>
+                </div>
+              )}
+
+              {predictionResult.image_filename && (
+                <div className="space-y-2 pt-2 border-t border-slate-100">
+                  <h4 className="font-bold text-xs text-navy-900 uppercase tracking-wider">
+                    Attached Report Image
+                  </h4>
+                  <AuthImage
+                    filename={predictionResult.image_filename}
+                    alt="Attached prediction input image"
+                    className="max-h-48 rounded-lg border border-slate-200 object-contain"
+                  />
+                </div>
+              )}
+
+              {predictionResult.suggestions?.length > 0 && (
+                <div className="space-y-2.5 pt-3 border-t border-slate-100">
+                  <h4 className="font-bold text-sm text-navy-900 flex items-center gap-1.5">
+                    <Lightbulb className="w-4 h-4 text-amber-500" /> Educational Suggestions &amp; Next Steps
+                  </h4>
+                  <div className="space-y-2">
+                    {predictionResult.suggestions.map((sug, idx) => (
+                      <div
+                        key={idx}
+                        className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs space-y-1"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-bold text-navy-900">{sug.title}</span>
+                          <span className="px-2 py-0.5 rounded-full bg-medical-50 text-medical-700 border border-medical-200 text-[10px] font-semibold">
+                            {sug.category}
+                          </span>
+                        </div>
+                        <p className="text-slate-600 leading-relaxed">{sug.detail}</p>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>

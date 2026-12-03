@@ -152,11 +152,28 @@ def test_auth_rbac_patient_lab_dataset_ml_hpc_pdf_e2e(client, tmp_path):
         "AgeYears",
     ]
 
+    # 4b. Image Upload for user input
+    from PIL import Image
+
+    img_buf = io.BytesIO()
+    Image.new("RGB", (32, 32), color=(20, 90, 200)).save(img_buf, format="PNG")
+    img_buf.seek(0)
+    img_resp = client.post(
+        "/api/uploads/image",
+        data={"image": (img_buf, "lab_scan.png")},
+        content_type="multipart/form-data",
+        headers=auth_header(user_token),
+    )
+    assert img_resp.status_code == 201
+    uploaded_img = img_resp.get_json()["image_filename"]
+    assert client.get(f"/api/uploads/images/{uploaded_img}", headers=auth_header(user_token)).status_code == 200
+
     pred_resp = client.post(
         "/api/predict",
         json={
             "patient_id": patient["id"],
             "model_id": model_id,
+            "image_filename": uploaded_img,
             "input_parameters": {
                 "GlucoseLevel": 165,
                 "HbA1cIndex": 7.7,
@@ -170,6 +187,8 @@ def test_auth_rbac_patient_lab_dataset_ml_hpc_pdf_e2e(client, tmp_path):
     prediction = pred_resp.get_json()["prediction"]
     assert prediction["explanation"] is not None
     assert len(prediction["explanation"]["contributions"]) == 4
+    assert prediction["image_filename"] == uploaded_img
+    assert len(prediction["suggestions"]) >= 2
 
     # 5. PDF Generation
     pdf_resp = client.get(
@@ -223,6 +242,7 @@ def test_auth_rbac_patient_lab_dataset_ml_hpc_pdf_e2e(client, tmp_path):
     assert client.get("/api/lab-reports", headers=auth_header(doc2_token)).get_json()["lab_reports"] == []
     assert client.get("/api/predictions", headers=auth_header(doc2_token)).get_json()["predictions"] == []
     assert client.get(f"/api/reports/{prediction['id']}/pdf", headers=auth_header(doc2_token)).status_code == 403
+    assert client.get(f"/api/uploads/images/{uploaded_img}", headers=auth_header(doc2_token)).status_code == 403
     assert client.get("/api/hpc/benchmark", headers=auth_header(doc2_token)).get_json()["benchmarks"] == []
 
 
