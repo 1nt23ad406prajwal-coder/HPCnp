@@ -88,6 +88,7 @@ export default function PredictionHistoryPage() {
                   <th className="px-4 py-3">Date</th>
                   <th className="px-4 py-3">Model Version</th>
                   <th className="px-4 py-3">Predicted Category</th>
+                  <th className="px-4 py-3">Doctor Status &amp; Notes</th>
                   <th className="px-4 py-3 text-right">PDF Report</th>
                 </tr>
               </thead>
@@ -107,6 +108,29 @@ export default function PredictionHistoryPage() {
                       <span className="px-2.5 py-1 rounded-full bg-medical-50 text-medical-800 border border-medical-200 font-semibold">
                         {p.risk_category}
                       </span>
+                    </td>
+                    <td className="px-4 py-3 max-w-xs">
+                      <span
+                        className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                          p.escalation_status === 'reviewed'
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : p.escalation_status === 'pending_doctor_review'
+                            ? 'bg-rose-100 text-rose-800'
+                            : 'bg-slate-100 text-slate-600'
+                        }`}
+                      >
+                        {(p.escalation_status || 'self_care').replace(/_/g, ' ')}
+                      </span>
+                      {p.escalated_doctor_name && (
+                        <p className="text-[11px] text-slate-500 mt-0.5">
+                          Doctor: {p.escalated_doctor_name}
+                        </p>
+                      )}
+                      {p.doctor_notes && (
+                        <p className="text-[11px] text-emerald-800 mt-0.5 italic">
+                          “{p.doctor_notes}”
+                        </p>
+                      )}
                     </td>
                     <td className="px-4 py-3 text-right">
                       <button

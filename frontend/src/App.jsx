@@ -16,6 +16,7 @@ import PredictionHistoryPage from './pages/PredictionHistoryPage'
 import HpcBenchmarkPage from './pages/HpcBenchmarkPage'
 import AnalyticsPage from './pages/AnalyticsPage'
 import HospitalAdminPage from './pages/HospitalAdminPage'
+import DoctorConsultationsPage from './pages/DoctorConsultationsPage'
 
 export default function App() {
   return (
@@ -25,6 +26,7 @@ export default function App() {
           <Routes>
             <Route path="/" element={<LandingPage />} />
             <Route path="/login" element={<LoginPage />} />
+            <Route path="/login/:portalType" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
 
             <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
@@ -34,6 +36,7 @@ export default function App() {
             <Route path="/datasets" element={<ProtectedRoute allowedRoles={['doctor']}><DatasetsPage /></ProtectedRoute>} />
             <Route path="/models" element={<ProtectedRoute allowedRoles={['doctor']}><ModelsPage /></ProtectedRoute>} />
             <Route path="/predict" element={<ProtectedRoute><PredictPage /></ProtectedRoute>} />
+            <Route path="/consultations" element={<ProtectedRoute allowedRoles={['doctor']}><DoctorConsultationsPage /></ProtectedRoute>} />
             <Route path="/predictions" element={<ProtectedRoute><PredictionHistoryPage /></ProtectedRoute>} />
             <Route path="/hpc" element={<ProtectedRoute allowedRoles={['doctor']}><HpcBenchmarkPage /></ProtectedRoute>} />
             <Route path="/analytics" element={<ProtectedRoute><AnalyticsPage /></ProtectedRoute>} />

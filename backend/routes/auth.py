@@ -86,6 +86,7 @@ def login():
     data = request.get_json(silent=True) or {}
     identifier = (data.get("username") or data.get("email") or "").strip()
     password = data.get("password") or ""
+    expected_role = (data.get("expected_role") or "").strip().lower()
 
     if not identifier or not password:
         return jsonify({"error": "Username/email and password are required."}), 400
@@ -99,6 +100,16 @@ def login():
 
     if not user.is_active:
         return jsonify({"error": "Account is deactivated."}), 403
+
+    if expected_role and expected_role in VALID_ROLES and user.role != expected_role:
+        return (
+            jsonify(
+                {
+                    "error": f"This account is registered as '{user.role}'. Please sign in through the {user.role.title()} Login tab."
+                }
+            ),
+            403,
+        )
 
     token = generate_token(user)
     log_audit("user_login", "user", user.id, user=user)

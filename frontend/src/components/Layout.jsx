@@ -14,6 +14,7 @@ import {
   LogOut,
   Menu,
   ShieldCheck,
+  Stethoscope,
   Users,
   X,
 } from 'lucide-react'
@@ -27,6 +28,7 @@ const NAV_ITEMS = [
   { to: '/datasets', label: 'Datasets', icon: Database, roles: ['doctor'] },
   { to: '/models', label: 'ML Models', icon: BrainCircuit, roles: ['doctor'] },
   { to: '/predict', label: 'Risk Prediction', icon: Activity, roles: ['user', 'doctor'] },
+  { to: '/consultations', label: 'Consultations', icon: Stethoscope, roles: ['doctor'] },
   { to: '/predictions', label: 'Prediction History', icon: History, roles: ['user', 'doctor'] },
   { to: '/hpc', label: 'HPC Benchmarks', icon: Cpu, roles: ['doctor'] },
   { to: '/analytics', label: 'Analytics', icon: BarChart3, roles: ['user', 'doctor'] },

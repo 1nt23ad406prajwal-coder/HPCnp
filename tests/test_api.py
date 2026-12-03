@@ -45,6 +45,13 @@ def test_auth_rbac_patient_lab_dataset_ml_hpc_pdf_e2e(client, tmp_path):
     assert client.get("/api/audit-logs", headers=auth_header(user_token)).status_code == 403
     assert client.post("/api/models/train", json={}, headers=auth_header(user_token)).status_code == 403
 
+    # Role-portal login enforcement: doctor cannot log into 'user' portal
+    wrong_portal = client.post(
+        "/api/login",
+        json={"username": "test_doctor", "password": "Doctor123!", "expected_role": "user"},
+    )
+    assert wrong_portal.status_code == 403
+
     doctor_token = _login(client, "test_doctor", "Doctor123!")
     assert client.get("/api/audit-logs", headers=auth_header(doctor_token)).status_code == 200
 
@@ -189,6 +196,22 @@ def test_auth_rbac_patient_lab_dataset_ml_hpc_pdf_e2e(client, tmp_path):
     assert len(prediction["explanation"]["contributions"]) == 4
     assert prediction["image_filename"] == uploaded_img
     assert len(prediction["suggestions"]) >= 2
+    # High glucose/HbA1c case automatically escalates to Doctor for consultation
+    assert prediction["escalation_status"] == "pending_doctor_review"
+    assert prediction["escalated_doctor_name"] == "Test Doctor"
+
+    # Doctor sees the escalated case and sends consultation notes
+    cons_resp = client.get("/api/consultations", headers=auth_header(doctor_token))
+    assert cons_resp.status_code == 200
+    assert any(c["id"] == prediction["id"] for c in cons_resp.get_json()["consultations"])
+
+    rev_resp = client.post(
+        f"/api/predictions/{prediction['id']}/review",
+        json={"doctor_notes": "Please complete a confirmatory fasting HbA1c lab panel."},
+        headers=auth_header(doctor_token),
+    )
+    assert rev_resp.status_code == 200
+    assert rev_resp.get_json()["prediction"]["escalation_status"] == "reviewed"
 
     # 5. PDF Generation
     pdf_resp = client.get(

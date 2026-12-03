@@ -222,6 +222,23 @@ def generate_prediction_pdf(
             )
             story.append(Spacer(1, 3))
 
+    # Doctor Referral / Consultation Notes
+    esc_status = prediction_data.get("escalation_status")
+    if esc_status in ("pending_doctor_review", "reviewed"):
+        story.append(Paragraph("Doctor Consultation & Referral Status", h2))
+        doc_name = prediction_data.get("escalated_doctor_name") or "Assigned Physician"
+        doc_dept = prediction_data.get("escalated_doctor_department") or ""
+        story.append(
+            Paragraph(
+                f"<b>Status:</b> {esc_status.replace('_', ' ').title()} | "
+                f"<b>Referred To:</b> {doc_name} ({doc_dept})",
+                body,
+            )
+        )
+        if prediction_data.get("doctor_notes"):
+            story.append(Spacer(1, 3))
+            story.append(Paragraph(f"<b>Doctor Consultation Notes:</b> {prediction_data['doctor_notes']}", body))
+
     # Medical Disclaimer Box
     story.append(Spacer(1, 10))
     disclaimer_text = (

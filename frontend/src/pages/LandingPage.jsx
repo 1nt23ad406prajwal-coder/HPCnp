@@ -83,11 +83,14 @@ export default function LandingPage() {
               </Link>
             ) : (
               <>
-                <Link to="/login" className="btn-secondary">
-                  Sign In
+                <Link to="/login/user" className="btn-secondary">
+                  User Login
+                </Link>
+                <Link to="/login/doctor" className="btn-navy">
+                  Doctor Login
                 </Link>
                 <Link to="/register" className="btn-primary">
-                  Register Staff
+                  Register
                 </Link>
               </>
             )}
@@ -111,11 +114,11 @@ export default function LandingPage() {
               multiprocessing HPC benchmarking, and ReportLab PDF reporting.
             </p>
             <div className="flex flex-wrap gap-3 pt-2">
-              <Link to={user ? '/dashboard' : '/login'} className="btn-primary bg-white text-navy-900 hover:bg-medical-50">
-                Launch Clinical Dashboard <ArrowRight className="w-4 h-4" />
+              <Link to={user ? '/predict' : '/login/user'} className="btn-primary bg-white text-navy-900 hover:bg-medical-50">
+                User Risk Check &amp; Advice <ArrowRight className="w-4 h-4" />
               </Link>
-              <Link to="/register" className="btn-secondary bg-transparent border-white/30 text-white hover:bg-white/10">
-                Create Staff Account
+              <Link to={user ? '/consultations' : '/login/doctor'} className="btn-secondary bg-transparent border-white/30 text-white hover:bg-white/10">
+                Doctor Consultation Portal
               </Link>
             </div>
           </div>

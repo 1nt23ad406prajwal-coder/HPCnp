@@ -1,17 +1,19 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Activity } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 import { useToast } from '../hooks/useToast'
 import { extractErrorMessage } from '../services/api'
 
 export default function RegisterPage() {
+  const [searchParams] = useSearchParams()
+  const initialRole = searchParams.get('role') === 'doctor' ? 'doctor' : 'user'
   const [form, setForm] = useState({
     full_name: '',
     username: '',
     email: '',
     password: '',
-    role: 'user',
+    role: initialRole,
     department: 'Endocrinology',
   })
   const [submitting, setSubmitting] = useState(false)
@@ -27,9 +29,9 @@ export default function RegisterPage() {
     }
     setSubmitting(true)
     try {
-      await register(form)
+      const created = await register(form)
       addToast('Account created and signed in.', 'success')
-      navigate('/dashboard')
+      navigate(created.role === 'doctor' ? '/consultations' : '/predict')
     } catch (err) {
       addToast(extractErrorMessage(err, 'Registration failed.'), 'error')
     } finally {

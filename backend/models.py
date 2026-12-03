@@ -465,11 +465,19 @@ class Prediction(db.Model):
     explanation_method = db.Column(db.String(80), nullable=True)
     suggestions_json = db.Column(db.Text, nullable=True)
     image_filename = db.Column(db.String(255), nullable=True)
+    escalated_to_doctor_id = db.Column(db.Integer, db.ForeignKey("doctors.id"), nullable=True)
+    escalation_status = db.Column(db.String(40), nullable=False, default="self_care")
+    escalated_at = db.Column(db.DateTime(timezone=True), nullable=True)
+    doctor_notes = db.Column(db.Text, nullable=True)
+    reviewed_by_doctor_id = db.Column(db.Integer, db.ForeignKey("doctors.id"), nullable=True)
+    reviewed_at = db.Column(db.DateTime(timezone=True), nullable=True)
     created_at = db.Column(db.DateTime(timezone=True), default=utcnow, nullable=False)
 
     patient = db.relationship("Patient", back_populates="predictions")
     lab_report = db.relationship("LabReport", back_populates="predictions")
     model = db.relationship("MLModel", back_populates="predictions")
+    escalated_doctor = db.relationship("Doctor", foreign_keys=[escalated_to_doctor_id])
+    reviewed_doctor = db.relationship("Doctor", foreign_keys=[reviewed_by_doctor_id])
 
     def to_dict(self):
         return {
@@ -492,6 +500,17 @@ class Prediction(db.Model):
             "suggestions": json.loads(self.suggestions_json) if self.suggestions_json else [],
             "image_filename": self.image_filename,
             "image_url": f"/api/uploads/images/{self.image_filename}" if self.image_filename else None,
+            "escalated_to_doctor_id": self.escalated_to_doctor_id,
+            "escalated_doctor_name": self.escalated_doctor.full_name if self.escalated_doctor else None,
+            "escalated_doctor_department": (
+                self.escalated_doctor.department if self.escalated_doctor else None
+            ),
+            "escalation_status": self.escalation_status,
+            "escalated_at": self.escalated_at.isoformat() if self.escalated_at else None,
+            "doctor_notes": self.doctor_notes,
+            "reviewed_by_doctor_id": self.reviewed_by_doctor_id,
+            "reviewed_doctor_name": self.reviewed_doctor.full_name if self.reviewed_doctor else None,
+            "reviewed_at": self.reviewed_at.isoformat() if self.reviewed_at else None,
             "created_at": self.created_at.isoformat() if self.created_at else None,
         }
 

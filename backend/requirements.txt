@@ -17,5 +17,6 @@ reportlab==4.2.5
 psutil==6.0.0
 pytest==8.3.3
 gunicorn==23.0.0
+waitress==3.0.0
 pymongo==4.10.1
 dnspython==2.9.2

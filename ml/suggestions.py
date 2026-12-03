@@ -18,36 +18,36 @@ def generate_post_prediction_suggestions(
     if "high" in rc_lower:
         suggestions.append(
             {
-                "category": "Clinical Follow-Up",
-                "title": "Schedule a Professional Clinical Consultation",
+                "category": "Doctor Referral",
+                "title": "High Risk Detected — Forwarded for Doctor Consultation",
                 "detail": (
-                    "The model placed these parameters in an elevated risk category. Consider "
-                    "sharing the downloadable PDF summary with a qualified physician and discussing "
-                    "standardized confirmatory blood tests (such as fasting plasma glucose, HbA1c, "
-                    "or an oral glucose tolerance test)."
+                    "Because the model estimated a higher risk category, your report is automatically "
+                    "routed to an available Doctor for clinical review. Please schedule confirmatory "
+                    "laboratory testing (fasting plasma glucose, HbA1c, or OGTT) and share the PDF summary."
                 ),
             }
         )
     elif "moderate" in rc_lower:
         suggestions.append(
             {
-                "category": "Preventive Review",
-                "title": "Monitor Metabolic Trends & Discuss at Routine Checkup",
+                "category": "How to Reduce Risk",
+                "title": "Targeted Lifestyle Adjustments & Routine Checkup",
                 "detail": (
-                    "Your inputs fall in a moderate estimated risk band. Tracking blood-test trends "
-                    "over time and reviewing preventive nutrition and physical activity goals with a "
-                    "healthcare provider can help keep metabolic markers on track."
+                    "To help lower metabolic risk: prioritize high-fiber whole foods over refined sugars, "
+                    "aim for 150 minutes/week of moderate physical activity, maintain consistent sleep, "
+                    "and track fasting glucose/HbA1c trends for your next clinical checkup."
                 ),
             }
         )
     else:
         suggestions.append(
             {
-                "category": "Wellness Maintenance",
-                "title": "Continue Routine Health Habits & Periodic Screening",
+                "category": "How to Reduce & Maintain Low Risk",
+                "title": "Maintain Healthy Habits & Preventive Screening",
                 "detail": (
-                    "The model estimated low risk for the entered parameters. Maintain balanced meals, "
-                    "regular exercise, hydration, and routine periodic checkups as recommended by your clinician."
+                    "Your current inputs fall in the low estimated risk category. Keep your risk low by "
+                    "sustaining balanced nutrition, regular exercise, healthy weight, hydration, and routine "
+                    "annual wellness blood tests."
                 ),
             }
         )
