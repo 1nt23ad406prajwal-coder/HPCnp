@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: glucohpc-diabetes-risk
+    runtime: docker
+    plan: free
+    autoDeploy: true
+    healthCheckPath: /api/health
+    envVars:
+      - key: FLASK_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: HPC_DEFAULT_WORKERS
+        value: "2"

@@ -96,7 +96,17 @@ When `frontend/dist` exists, Flask serves both the REST API (`/api/*`) and the c
 - **Doctor:** `dr_sharma` / `DoctorPass123!`
 - **Laboratory Staff:** `lab_tech` / `LabPass123!`
 
-## 9. REST API Summary
+## 9. Live Web Hosting (Free Cloud Deployment via Render or Docker)
+
+This repository includes a multi-stage [Dockerfile](Dockerfile) and [render.yaml](render.yaml) Blueprint that automatically builds the React frontend (`frontend/dist`), seeds the initial synthetic dataset & models, and launches Gunicorn:
+
+1. Sign in at [Render](https://render.com) with your GitHub account.
+2. Click **New + → Blueprint** (or **New Web Service**) and select `1nt23ad406prajwal-coder/HPCnp`.
+3. Render automatically reads `render.yaml`, builds the Docker image, exposes `/api/health`, and assigns a public `https://*.onrender.com` URL.
+
+*(Note: On Render's free tier, container filesystem storage resets on redeploys; attach a persistent disk or configure `DATABASE_URL` with a PostgreSQL connection string for persistent production storage.)*
+
+## 10. REST API Summary
 
 - **Auth:** `POST /api/register`, `POST /api/login`, `POST /api/logout`, `GET /api/me`
 - **Hospital & Admin:** `GET/POST /api/hospitals`, `GET/POST /api/doctors`, `GET /api/users`, `PUT /api/users/<id>/role`, `GET /api/audit-logs`
