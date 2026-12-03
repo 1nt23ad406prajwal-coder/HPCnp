@@ -128,12 +128,15 @@ def seed_database(train_initial_models: bool = True) -> None:
                     },
                 },
             ]
-            for sp in synthetic_patients:
+            for idx, sp in enumerate(synthetic_patients):
+                creator_id = (
+                    created_users["lab_tech"].id if idx == 2 else created_users["admin"].id
+                )
                 p = Patient(
                     patient_uid=sp["patient_uid"],
                     hospital_id=hospital.id,
                     assigned_doctor_id=doctor.id,
-                    created_by_user_id=created_users["admin"].id,
+                    created_by_user_id=creator_id,
                     full_name=sp["full_name"],
                     age=sp["age"],
                     gender=sp["gender"],

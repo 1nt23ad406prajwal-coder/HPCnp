@@ -32,7 +32,10 @@ def get_dashboard():
     risk_counts = Counter(p.risk_category for p in preds)
     active_model = MLModel.query.filter_by(is_active=True).first()
     active_dataset = Dataset.query.filter_by(is_active=True).first()
-    latest_hpc = HPCBenchmark.query.order_by(HPCBenchmark.created_at.desc()).first()
+    hpc_query = HPCBenchmark.query
+    if g.current_user.role != "administrator":
+        hpc_query = hpc_query.filter_by(run_by_user_id=g.current_user.id)
+    latest_hpc = hpc_query.order_by(HPCBenchmark.created_at.desc()).first()
     all_models = MLModel.query.order_by(MLModel.trained_at.desc()).all()
 
     return (

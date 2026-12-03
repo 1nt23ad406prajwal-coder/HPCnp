@@ -107,7 +107,10 @@ def hpc_parallel():
 @token_required
 def hpc_benchmark():
     if request.method == "GET":
-        benchmarks = HPCBenchmark.query.order_by(HPCBenchmark.created_at.desc()).limit(30).all()
+        query = HPCBenchmark.query
+        if g.current_user.role != "administrator":
+            query = query.filter_by(run_by_user_id=g.current_user.id)
+        benchmarks = query.order_by(HPCBenchmark.created_at.desc()).limit(30).all()
         return (
             jsonify(
                 {

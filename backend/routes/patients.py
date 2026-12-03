@@ -11,16 +11,10 @@ patients_bp = Blueprint("patients", __name__, url_prefix="/api")
 def can_access_patient(user: User, patient: Patient) -> bool:
     if user.role == "administrator":
         return True
-    if user.hospital_id is not None and patient.hospital_id is not None:
-        if user.hospital_id != patient.hospital_id:
-            return False
-    if user.role == "doctor":
-        doc = user.doctor_profile
-        if doc and patient.assigned_doctor_id is not None:
-            return patient.assigned_doctor_id == doc.id or patient.created_by_user_id == user.id
+    if patient.created_by_user_id == user.id:
         return True
-    if user.role == "laboratory_staff":
-        return True
+    if user.role == "doctor" and user.doctor_profile:
+        return patient.assigned_doctor_id == user.doctor_profile.id
     return False
 
 
@@ -94,17 +88,13 @@ def list_patients():
 
     query = Patient.query
     if user.role != "administrator":
-        if user.hospital_id is not None:
-            query = query.filter(
-                (Patient.hospital_id == user.hospital_id) | (Patient.hospital_id.is_(None))
-            )
         if user.role == "doctor" and user.doctor_profile:
             doc_id = user.doctor_profile.id
             query = query.filter(
-                (Patient.assigned_doctor_id == doc_id)
-                | (Patient.assigned_doctor_id.is_(None))
-                | (Patient.created_by_user_id == user.id)
+                (Patient.assigned_doctor_id == doc_id) | (Patient.created_by_user_id == user.id)
             )
+        else:
+            query = query.filter(Patient.created_by_user_id == user.id)
 
     if gender:
         query = query.filter(db.func.lower(Patient.gender) == gender)

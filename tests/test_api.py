@@ -187,6 +187,27 @@ def test_auth_rbac_patient_lab_dataset_ml_hpc_pdf_e2e(client, tmp_path):
     assert bench_resp.status_code == 201
     assert bench_resp.get_json()["results_match"] is True
 
+    # 7. Strict per-user isolation: second non-admin user cannot view or access lab_user1's records
+    reg_doc2 = client.post(
+        "/api/register",
+        json={
+            "username": "doc_user2",
+            "email": "doc2@test.edu",
+            "full_name": "Doctor Two",
+            "password": "Password123!",
+            "role": "doctor",
+        },
+    )
+    assert reg_doc2.status_code == 201
+    doc2_token = reg_doc2.get_json()["token"]
+
+    assert client.get("/api/patients", headers=auth_header(doc2_token)).get_json()["patients"] == []
+    assert client.get(f"/api/patients/{patient['id']}", headers=auth_header(doc2_token)).status_code == 403
+    assert client.get("/api/lab-reports", headers=auth_header(doc2_token)).get_json()["lab_reports"] == []
+    assert client.get("/api/predictions", headers=auth_header(doc2_token)).get_json()["predictions"] == []
+    assert client.get(f"/api/reports/{prediction['id']}/pdf", headers=auth_header(doc2_token)).status_code == 403
+    assert client.get("/api/hpc/benchmark", headers=auth_header(doc2_token)).get_json()["benchmarks"] == []
+
 
 def test_gitignore_protects_sensitive_files():
     gitignore = Path(".gitignore").read_text(encoding="utf-8")
