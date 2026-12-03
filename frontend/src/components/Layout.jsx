@@ -41,8 +41,9 @@ export default function Layout({ children, title, subtitle }) {
   const navigate = useNavigate()
 
   const handleLogout = async () => {
+    const role = user?.role === 'doctor' ? 'doctor' : 'user'
     await logout()
-    navigate('/login')
+    navigate(`/login/${role}`)
   }
 
   const sidebarContent = (
@@ -135,9 +136,18 @@ export default function Layout({ children, title, subtitle }) {
               {subtitle && <p className="text-xs text-slate-500 truncate">{subtitle}</p>}
             </div>
           </div>
-          <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-medical-50 text-medical-700 border border-medical-200">
-            Educational AI Prototype
-          </span>
+          <div className="flex items-center gap-2.5 shrink-0">
+            <span className="hidden md:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-medical-50 text-medical-700 border border-medical-200">
+              Educational AI Prototype
+            </span>
+            <button
+              onClick={handleLogout}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-700 text-xs font-semibold transition-colors"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              Logout
+            </button>
+          </div>
         </header>
 
         <main className="flex-1 p-4 sm:p-6 space-y-5 max-w-7xl w-full mx-auto">
