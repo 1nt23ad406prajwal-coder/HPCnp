@@ -1,4 +1,5 @@
 import json
+import time
 from datetime import datetime, timezone
 from typing import Any, Dict, Optional
 from flask import current_app, has_app_context
@@ -6,33 +7,40 @@ from pymongo import MongoClient
 
 _MONGO_CLIENT: Optional[MongoClient] = None
 _MONGO_URI_CACHED: str = ""
+_MONGO_BACKOFF_UNTIL: float = 0.0
 
 
-def get_mongo_db():
-    global _MONGO_CLIENT, _MONGO_URI_CACHED
+def get_mongo_db(force_check: bool = False):
+    global _MONGO_CLIENT, _MONGO_URI_CACHED, _MONGO_BACKOFF_UNTIL
     if not has_app_context() or current_app.config.get("TESTING"):
+        return None
+    if not force_check and time.monotonic() < _MONGO_BACKOFF_UNTIL:
         return None
     uri = current_app.config.get("MONGODB_URI", "")
     if not uri:
         return None
     try:
         if _MONGO_CLIENT is None or _MONGO_URI_CACHED != uri:
-            _MONGO_CLIENT = MongoClient(uri, serverSelectionTimeoutMS=5000)
+            _MONGO_CLIENT = MongoClient(uri, serverSelectionTimeoutMS=2500)
             _MONGO_URI_CACHED = uri
         db_name = current_app.config.get("MONGODB_DB_NAME", "glucohpc")
         return _MONGO_CLIENT[db_name]
     except Exception:
+        _MONGO_BACKOFF_UNTIL = time.monotonic() + 60.0
         return None
 
 
 def ping_mongo() -> Dict[str, Any]:
+    global _MONGO_BACKOFF_UNTIL
     try:
-        mdb = get_mongo_db()
+        mdb = get_mongo_db(force_check=True)
         if mdb is None:
             return {"configured": False, "connected": False}
         mdb.client.admin.command("ping")
+        _MONGO_BACKOFF_UNTIL = 0.0
         return {"configured": True, "connected": True, "database": mdb.name}
     except Exception as exc:
+        _MONGO_BACKOFF_UNTIL = time.monotonic() + 60.0
         return {"configured": True, "connected": False, "error": str(exc)}
 
 
@@ -59,6 +67,7 @@ def _serialize_model_columns(obj) -> Dict[str, Any]:
 
 def sync_document_to_mongo(collection_name: str, key_field: str, doc: Dict[str, Any]) -> bool:
     """Mirror a serialized record into MongoDB Atlas safely without blocking SQL persistence."""
+    global _MONGO_BACKOFF_UNTIL
     try:
         mdb = get_mongo_db()
         if mdb is None or key_field not in doc or doc[key_field] is None:
@@ -71,6 +80,7 @@ def sync_document_to_mongo(collection_name: str, key_field: str, doc: Dict[str, 
         )
         return True
     except Exception:
+        _MONGO_BACKOFF_UNTIL = time.monotonic() + 60.0
         return False
 
 

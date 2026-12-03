@@ -9,9 +9,9 @@ export default function MedicalDisclaimer({ compact = false }) {
     >
       <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
       <div>
-        <span className="font-semibold">Educational Decision-Support Prototype:</span>{' '}
-        Model outputs are for academic and research demonstration only. They are{' '}
-        <span className="font-semibold">not</span> confirmed medical diagnoses and must
+        <span className="font-semibold">Clinical AI Decision Support:</span>{' '}
+        Predictions assist diabetes risk screening and physician review. They are{' '}
+        <span className="font-semibold">not</span> a standalone diagnosis and must
         not replace laboratory testing, clinical interpretation, or professional medical advice.
       </div>
     </div>

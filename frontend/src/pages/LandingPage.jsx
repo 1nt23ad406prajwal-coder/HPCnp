@@ -103,15 +103,15 @@ export default function LandingPage() {
           <div className="lg:col-span-7 space-y-6">
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-xs font-medium text-medical-100">
               <ShieldCheck className="w-3.5 h-3.5" />
-              Final-Year AI, Data Science & Parallel Computing Project
+              Clinical AI, Explainability &amp; HPC Parallel Computing Platform
             </span>
             <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
               HPC-Enabled Disease Risk Prediction Using Blood Test Parameters for Diabetes
             </h1>
             <p className="text-slate-200 text-base sm:text-lg leading-relaxed max-w-2xl">
-              An integrated healthcare AI decision-support prototype combining dynamic CSV dataset
-              ingestion, calibrated Scikit-learn ensembles, SHAP explainability, local
-              multiprocessing HPC benchmarking, and ReportLab PDF reporting.
+              An end-to-end clinical decision-support web platform combining dynamic CSV dataset
+              management, calibrated Scikit-learn ensembles, SHAP explainability, automatic
+              high-risk doctor escalation, multiprocessing HPC benchmarking, and PDF reporting.
             </p>
             <div className="flex flex-wrap gap-3 pt-2">
               <Link to={user ? '/predict' : '/login/user'} className="btn-primary bg-white text-navy-900 hover:bg-medical-50">

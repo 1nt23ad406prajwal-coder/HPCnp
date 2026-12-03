@@ -137,8 +137,8 @@ export default function Layout({ children, title, subtitle }) {
             </div>
           </div>
           <div className="flex items-center gap-2.5 shrink-0">
-            <span className="hidden md:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-medical-50 text-medical-700 border border-medical-200">
-              Educational AI Prototype
+            <span className="hidden md:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+              Clinical AI &amp; HPC Live
             </span>
             <button
               onClick={handleLogout}

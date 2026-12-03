@@ -19,9 +19,13 @@ You may manually download any compatible CSV dataset from authorized public sour
    - URL: https://archive.ics.uci.edu/dataset/296/diabetes+130+us+hospitals+for+years+1999+2008
    - **Important:** This dataset targets hospital encounters and readmission (`readmitted`), NOT blood-test diabetes diagnosis. Do not treat it as interchangeable with Pima or blood-test datasets.
 
-## Synthetic Demonstration Dataset
+## Included Benchmark-Schema Datasets
 
-`dataset/sample_synthetic_diabetes.csv` is a **100% synthetic** educational demonstration dataset generated programmatically (using realistic statistical distributions, NOT real patient data) so the application can be initialized, trained, and tested locally without requiring Kaggle API credentials.
+Three distinct, privacy-safe synthetic datasets matching common clinical schemas are included and pre-registered so you can test multi-dataset switching, schema validation, and dynamic prediction forms immediately without external API credentials:
+
+1. `dataset/sample_synthetic_diabetes.csv` (`800` rows, `7` columns): Metabolic blood-test panel (`Age`, `FastingGlucose_mg_dL`, `HbA1c_pct`, `BMI_kg_m2`, `SystolicBP_mmHg`, `Insulin_uIU_mL` -> `DiabetesRiskOutcome`).
+2. `dataset/pima_compatible_diabetes.csv` (`768` rows, `9` columns): Classic Pima 8-feature screening schema (`Pregnancies`, `Glucose`, `BloodPressure`, `SkinThickness`, `Insulin`, `BMI`, `DiabetesPedigreeFunction`, `Age` -> `Outcome`).
+3. `dataset/lifestyle_health_indicators.csv` (`1,000` rows, `9` columns): Mixed numerical + categorical CDC-style lifestyle schema (`FastingGlucose`, `BMI`, `HighBP`, `HighChol`, `PhysActivity`, `Smoker`, `AgeGroup`, `GenHlth_Score` -> `Diabetes_binary`).
 
 ## Privacy & Licensing Rules
 

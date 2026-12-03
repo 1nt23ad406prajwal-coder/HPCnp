@@ -35,8 +35,12 @@ migrations/versions/*.pyc
 dataset/uploads/
 dataset/*.csv
 !dataset/sample_synthetic_diabetes.csv
+!dataset/pima_compatible_diabetes.csv
+!dataset/lifestyle_health_indicators.csv
 *.csv
 !dataset/sample_synthetic_diabetes.csv
+!dataset/pima_compatible_diabetes.csv
+!dataset/lifestyle_health_indicators.csv
 
 # Trained Model Artifacts & Caches (large binaries)
 ml/saved_models/*.joblib

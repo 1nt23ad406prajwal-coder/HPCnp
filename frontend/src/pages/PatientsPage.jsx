@@ -220,7 +220,7 @@ export default function PatientsPage() {
         <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
           <div className="card max-w-lg w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
             <h3 className="text-lg font-bold text-navy-900">
-              {editingId ? 'Edit Patient Record' : 'Register New Patient (Demo/Synthetic)'}
+              {editingId ? 'Edit Patient Record' : 'Register New Patient'}
             </h3>
             <form onSubmit={handleSave} className="space-y-3.5">
               <div>

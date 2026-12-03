@@ -134,8 +134,8 @@ def generate_post_prediction_suggestions(
 
     suggestions.append(
         {
-            "category": "Safety Reminder",
-            "title": "Educational Prototype — Not Medical Advice",
+            "category": "Medical Guidance",
+            "title": "Confirm With Clinical Laboratory Testing",
             "detail": (
                 "Always rely on certified laboratory diagnostics and a licensed healthcare professional "
                 "before making medication, dietary, or clinical decisions."

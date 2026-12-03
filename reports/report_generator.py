@@ -12,7 +12,7 @@ from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, Tabl
 
 
 PROJECT_TITLE = "HPC-Enabled Disease Risk Prediction Using Blood Test Parameters for Diabetes"
-APP_NAME = "GlucoHPC AI Clinical Decision-Support Prototype"
+APP_NAME = "GlucoHPC Clinical Diabetes Risk & HPC Platform"
 
 
 def _build_shap_chart(contributions: list[Dict[str, Any]]) -> Optional[Drawing]:
@@ -95,7 +95,7 @@ def generate_prediction_pdf(
         canvas.drawString(
             18 * mm,
             9 * mm,
-            "Educational AI Decision-Support Prototype — Not a Medical Diagnosis.",
+            "Clinical AI Decision Support — Not a standalone medical diagnosis.",
         )
         canvas.drawRightString(A4[0] - 18 * mm, 9 * mm, f"Page {doc_obj.page}")
         canvas.restoreState()
@@ -242,10 +242,9 @@ def generate_prediction_pdf(
     # Medical Disclaimer Box
     story.append(Spacer(1, 10))
     disclaimer_text = (
-        "<b>IMPORTANT MEDICAL DISCLAIMER:</b> This application is an educational AI "
-        "decision-support prototype, not a medical diagnostic system. Its predictions must "
-        "never be presented as confirmed diagnoses and do not replace medical tests, "
-        "clinical interpretation, or professional medical advice."
+        "<b>CLINICAL DECISION-SUPPORT DISCLAIMER:</b> Risk scores and feature attributions "
+        "assist screening and physician review. They must never be used as a standalone "
+        "confirmed diagnosis and do not replace laboratory tests or professional medical advice."
     )
     t_disc = Table([[Paragraph(disclaimer_text, body)]], colWidths=[174 * mm])
     t_disc.setStyle(
