@@ -33,7 +33,7 @@ def _parse_test_date(raw_date):
 
 
 @lab_reports_bp.route("/lab-reports", methods=["POST"])
-@roles_required("administrator", "doctor", "laboratory_staff")
+@roles_required("user", "doctor")
 def create_lab_report():
     data = request.get_json(silent=True) or {}
     patient_id = data.get("patient_id")
@@ -109,8 +109,7 @@ def list_lab_reports():
         query = query.filter_by(patient_id=patient_id)
 
     reports = query.order_by(LabReport.test_date.desc()).all()
-    if user.role != "administrator":
-        reports = [r for r in reports if r.patient and can_access_patient(user, r.patient)]
+    reports = [r for r in reports if r.patient and can_access_patient(user, r.patient)]
     return jsonify({"lab_reports": [r.to_dict() for r in reports]}), 200
 
 

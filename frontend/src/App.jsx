@@ -31,13 +31,13 @@ export default function App() {
             <Route path="/patients" element={<ProtectedRoute><PatientsPage /></ProtectedRoute>} />
             <Route path="/patients/:id" element={<ProtectedRoute><PatientDetailPage /></ProtectedRoute>} />
             <Route path="/lab-reports" element={<ProtectedRoute><LabReportsPage /></ProtectedRoute>} />
-            <Route path="/datasets" element={<ProtectedRoute><DatasetsPage /></ProtectedRoute>} />
-            <Route path="/models" element={<ProtectedRoute><ModelsPage /></ProtectedRoute>} />
+            <Route path="/datasets" element={<ProtectedRoute allowedRoles={['doctor']}><DatasetsPage /></ProtectedRoute>} />
+            <Route path="/models" element={<ProtectedRoute allowedRoles={['doctor']}><ModelsPage /></ProtectedRoute>} />
             <Route path="/predict" element={<ProtectedRoute><PredictPage /></ProtectedRoute>} />
             <Route path="/predictions" element={<ProtectedRoute><PredictionHistoryPage /></ProtectedRoute>} />
-            <Route path="/hpc" element={<ProtectedRoute><HpcBenchmarkPage /></ProtectedRoute>} />
+            <Route path="/hpc" element={<ProtectedRoute allowedRoles={['doctor']}><HpcBenchmarkPage /></ProtectedRoute>} />
             <Route path="/analytics" element={<ProtectedRoute><AnalyticsPage /></ProtectedRoute>} />
-            <Route path="/hospital" element={<ProtectedRoute><HospitalAdminPage /></ProtectedRoute>} />
+            <Route path="/hospital" element={<ProtectedRoute allowedRoles={['doctor']}><HospitalAdminPage /></ProtectedRoute>} />
 
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

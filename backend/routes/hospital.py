@@ -11,7 +11,7 @@ hospital_bp = Blueprint("hospital", __name__, url_prefix="/api")
 @token_required
 def list_hospitals():
     user = g.current_user
-    if user.role == "administrator":
+    if user.role == "doctor":
         hospitals = Hospital.query.order_by(Hospital.id.asc()).all()
     elif user.hospital_id:
         hospitals = Hospital.query.filter_by(id=user.hospital_id).all()
@@ -21,7 +21,7 @@ def list_hospitals():
 
 
 @hospital_bp.route("/hospitals", methods=["POST"])
-@roles_required("administrator")
+@roles_required("doctor")
 def create_hospital():
     data = request.get_json(silent=True) or {}
     name = (data.get("name") or "").strip()
@@ -45,7 +45,7 @@ def create_hospital():
 
 
 @hospital_bp.route("/hospitals/<int:hospital_id>", methods=["PUT"])
-@roles_required("administrator")
+@roles_required("doctor")
 def update_hospital(hospital_id: int):
     hospital = db.session.get(Hospital, hospital_id)
     if not hospital:
@@ -69,14 +69,14 @@ def update_hospital(hospital_id: int):
 def list_doctors():
     user = g.current_user
     query = Doctor.query
-    if user.role != "administrator" and user.hospital_id is not None:
+    if user.role != "doctor" and user.hospital_id is not None:
         query = query.filter_by(hospital_id=user.hospital_id)
     doctors = query.order_by(Doctor.full_name.asc()).all()
     return jsonify({"doctors": [d.to_dict() for d in doctors]}), 200
 
 
 @hospital_bp.route("/doctors", methods=["POST"])
-@roles_required("administrator")
+@roles_required("doctor")
 def create_doctor():
     data = request.get_json(silent=True) or {}
     full_name = (data.get("full_name") or "").strip()
@@ -119,7 +119,7 @@ def create_doctor():
 
 
 @hospital_bp.route("/audit-logs", methods=["GET"])
-@roles_required("administrator")
+@roles_required("doctor")
 def list_audit_logs():
     limit = min(int(request.args.get("limit", 100)), 500)
     logs = AuditLog.query.order_by(AuditLog.created_at.desc()).limit(limit).all()

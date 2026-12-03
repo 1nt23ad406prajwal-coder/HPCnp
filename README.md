@@ -14,7 +14,7 @@ Traditional clinical data tools either lock ML models to a single hardcoded data
 
 ## 3. Objectives
 
-- Register and manage synthetic/demonstration hospital patients and laboratory test panels under role-based access control (`Administrator`, `Doctor`, `Laboratory Staff`).
+- Register and manage strictly isolated personal/patient records and laboratory test panels under two role-based access levels (`User` and `Doctor`).
 - Support **dynamic CSV dataset upload, validation, replacement, target selection, and feature mapping** without code modifications.
 - Train, calibrate, evaluate, and version-manage six Scikit-learn classification models (`Logistic Regression`, `Decision Tree`, `Random Forest`, `SVM`, `KNN`, `Gradient Boosting`).
 - Explain individual and global model behavior via **SHAP** (`TreeExplainer`, `LinearExplainer`, `KernelExplainer`, with baseline-sensitivity fallback).
@@ -92,9 +92,8 @@ python -m backend.app
 When `frontend/dist` exists, Flask serves both the REST API (`/api/*`) and the compiled React SPA on `http://localhost:5000`.
 
 ### Seeded Local Demo Accounts
-- **Administrator:** `admin` / `AdminPass123!`
 - **Doctor:** `dr_sharma` / `DoctorPass123!`
-- **Laboratory Staff:** `lab_tech` / `LabPass123!`
+- **User:** `user_demo` / `UserPass123!`
 
 ## 9. Live Web Hosting (Free Cloud Deployment via Render or Docker)
 

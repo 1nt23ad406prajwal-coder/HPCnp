@@ -16,19 +16,19 @@ export default function HospitalAdminPage() {
   const [docForm, setDocForm] = useState({ full_name: '', department: 'Endocrinology', specialization: '' })
   const { user } = useAuth()
   const { addToast } = useToast()
-  const isAdmin = user?.role === 'administrator'
+  const isDoctor = user?.role === 'doctor'
 
   const loadData = useCallback(async () => {
     setLoading(true)
     try {
       const reqs = [api.get('/hospitals'), api.get('/doctors')]
-      if (isAdmin) {
+      if (isDoctor) {
         reqs.push(api.get('/users'), api.get('/audit-logs?limit=40'))
       }
       const res = await Promise.all(reqs)
       setHospitals(res[0].data.hospitals || [])
       setDoctors(res[1].data.doctors || [])
-      if (isAdmin) {
+      if (isDoctor) {
         setUsers(res[2].data.users || [])
         setAuditLogs(res[3].data.audit_logs || [])
       }
@@ -37,7 +37,7 @@ export default function HospitalAdminPage() {
     } finally {
       setLoading(false)
     }
-  }, [isAdmin, addToast])
+  }, [isDoctor, addToast])
 
   useEffect(() => {
     loadData()
@@ -106,7 +106,7 @@ export default function HospitalAdminPage() {
                   </div>
                 ))}
               </div>
-              {isAdmin && (
+              {isDoctor && (
                 <form onSubmit={handleAddDoctor} className="pt-3 border-t border-slate-100 grid grid-cols-3 gap-2">
                   <input
                     type="text"
@@ -131,7 +131,7 @@ export default function HospitalAdminPage() {
             </div>
           </div>
 
-          {isAdmin && (
+          {isDoctor && (
             <div className="grid lg:grid-cols-2 gap-5">
               <div className="card p-5 space-y-3">
                 <h3 className="font-bold text-navy-900 flex items-center gap-2">
@@ -149,9 +149,8 @@ export default function HospitalAdminPage() {
                         value={u.role}
                         onChange={(e) => handleRoleChange(u.id, e.target.value)}
                       >
-                        <option value="administrator">administrator</option>
+                        <option value="user">user</option>
                         <option value="doctor">doctor</option>
-                        <option value="laboratory_staff">laboratory_staff</option>
                       </select>
                     </div>
                   ))}

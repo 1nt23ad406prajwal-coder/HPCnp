@@ -37,7 +37,7 @@ const FEATURES = [
   {
     icon: Stethoscope,
     title: 'Hospital & Lab Workflows',
-    desc: 'Role-based access control for Administrators, Doctors, and Laboratory Staff with patient profiles and lab test history.',
+    desc: 'Role-based access control for Users and Doctors with strictly isolated personal records, profiles, and lab test history.',
   },
   {
     icon: FileText,

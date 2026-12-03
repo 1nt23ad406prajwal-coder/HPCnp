@@ -10,17 +10,14 @@ analytics_bp = Blueprint("analytics", __name__, url_prefix="/api")
 
 def _authorized_patients_and_predictions(user):
     patients = Patient.query.order_by(Patient.created_at.desc()).all()
-    if user.role != "administrator":
-        patients = [p for p in patients if can_access_patient(user, p)]
+    patients = [p for p in patients if can_access_patient(user, p)]
     allowed_patient_ids = {p.id for p in patients}
 
     reports = LabReport.query.order_by(LabReport.created_at.desc()).all()
-    if user.role != "administrator":
-        reports = [r for r in reports if r.patient_id in allowed_patient_ids]
+    reports = [r for r in reports if r.patient_id in allowed_patient_ids]
 
     preds = Prediction.query.order_by(Prediction.created_at.desc()).all()
-    if user.role != "administrator":
-        preds = [p for p in preds if p.patient_id in allowed_patient_ids]
+    preds = [p for p in preds if p.patient_id in allowed_patient_ids]
 
     return patients, reports, preds
 
@@ -32,10 +29,11 @@ def get_dashboard():
     risk_counts = Counter(p.risk_category for p in preds)
     active_model = MLModel.query.filter_by(is_active=True).first()
     active_dataset = Dataset.query.filter_by(is_active=True).first()
-    hpc_query = HPCBenchmark.query
-    if g.current_user.role != "administrator":
-        hpc_query = hpc_query.filter_by(run_by_user_id=g.current_user.id)
-    latest_hpc = hpc_query.order_by(HPCBenchmark.created_at.desc()).first()
+    latest_hpc = (
+        HPCBenchmark.query.filter_by(run_by_user_id=g.current_user.id)
+        .order_by(HPCBenchmark.created_at.desc())
+        .first()
+    )
     all_models = MLModel.query.order_by(MLModel.trained_at.desc()).all()
 
     return (

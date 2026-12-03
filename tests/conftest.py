@@ -4,7 +4,7 @@ import pytest
 from backend.app import create_app
 from backend.config import Config
 from backend.extensions import db
-from backend.models import Hospital, User
+from backend.models import Doctor, Hospital, User
 
 
 @pytest.fixture()
@@ -25,15 +25,25 @@ def app(tmp_path):
         db.session.add(hosp)
         db.session.flush()
 
-        admin = User(
-            username="test_admin",
-            email="admin@test.edu",
-            full_name="Test Admin",
-            role="administrator",
+        doc = User(
+            username="test_doctor",
+            email="doctor@test.edu",
+            full_name="Test Doctor",
+            role="doctor",
             hospital_id=hosp.id,
         )
-        admin.set_password("Admin123!")
-        db.session.add(admin)
+        doc.set_password("Doctor123!")
+        db.session.add(doc)
+        db.session.flush()
+        db.session.add(
+            Doctor(
+                user_id=doc.id,
+                hospital_id=hosp.id,
+                doctor_code="DOC-TEST-01",
+                full_name="Test Doctor",
+                department="Endocrinology",
+            )
+        )
         db.session.commit()
 
     yield flask_app

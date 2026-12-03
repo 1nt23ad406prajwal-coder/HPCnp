@@ -26,7 +26,7 @@ def list_supported_algorithms():
 
 
 @models_bp.route("/models/train", methods=["POST"])
-@roles_required("administrator", "doctor", "laboratory_staff")
+@roles_required("doctor")
 def train_models():
     data = request.get_json(silent=True) or {}
     dataset_id = data.get("dataset_id")
@@ -165,7 +165,7 @@ def get_model(model_id: int):
 
 
 @models_bp.route("/models/<int:model_id>/activate", methods=["POST"])
-@roles_required("administrator", "doctor", "laboratory_staff")
+@roles_required("doctor")
 def activate_model(model_id: int):
     model = db.session.get(MLModel, model_id)
     if not model:

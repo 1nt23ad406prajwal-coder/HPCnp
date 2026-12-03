@@ -271,7 +271,7 @@ export default function DatasetsPage() {
                         Set Active
                       </button>
                     )}
-                    {user?.role === 'administrator' && (
+                    {user?.role === 'doctor' && (
                       <button
                         onClick={() => handleDelete(ds.id)}
                         className="p-1.5 text-slate-400 hover:text-rose-600"

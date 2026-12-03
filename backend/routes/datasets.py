@@ -75,7 +75,7 @@ def _upsert_validation_and_db(
 
 
 @datasets_bp.route("/datasets/upload", methods=["POST"])
-@roles_required("administrator", "doctor", "laboratory_staff")
+@roles_required("doctor")
 def upload_dataset():
     if "file" not in request.files:
         return jsonify({"error": "CSV file field 'file' is required."}), 400
@@ -134,7 +134,7 @@ def get_dataset(dataset_id: int):
 
 
 @datasets_bp.route("/datasets/<int:dataset_id>/validate", methods=["POST"])
-@roles_required("administrator", "doctor", "laboratory_staff")
+@roles_required("doctor")
 def validate_dataset(dataset_id: int):
     dataset = db.session.get(Dataset, dataset_id)
     if not dataset:
@@ -153,7 +153,7 @@ def validate_dataset(dataset_id: int):
 
 
 @datasets_bp.route("/datasets/<int:dataset_id>/configure", methods=["POST"])
-@roles_required("administrator", "doctor", "laboratory_staff")
+@roles_required("doctor")
 def configure_dataset(dataset_id: int):
     dataset = db.session.get(Dataset, dataset_id)
     if not dataset:
@@ -240,7 +240,7 @@ def configure_dataset(dataset_id: int):
 
 
 @datasets_bp.route("/datasets/<int:dataset_id>/activate", methods=["POST"])
-@roles_required("administrator", "doctor", "laboratory_staff")
+@roles_required("doctor")
 def activate_dataset(dataset_id: int):
     dataset = db.session.get(Dataset, dataset_id)
     if not dataset:
@@ -255,7 +255,7 @@ def activate_dataset(dataset_id: int):
 
 
 @datasets_bp.route("/datasets/<int:dataset_id>", methods=["DELETE"])
-@roles_required("administrator")
+@roles_required("doctor")
 def delete_dataset(dataset_id: int):
     dataset = db.session.get(Dataset, dataset_id)
     if not dataset:

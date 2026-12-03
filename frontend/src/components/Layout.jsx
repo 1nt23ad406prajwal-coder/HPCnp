@@ -21,16 +21,16 @@ import { useAuth } from '../hooks/useAuth'
 import MedicalDisclaimer from './MedicalDisclaimer'
 
 const NAV_ITEMS = [
-  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/patients', label: 'Patients', icon: Users },
-  { to: '/lab-reports', label: 'Lab Reports', icon: FlaskConical },
-  { to: '/datasets', label: 'Datasets', icon: Database },
-  { to: '/models', label: 'ML Models', icon: BrainCircuit },
-  { to: '/predict', label: 'Risk Prediction', icon: Activity },
-  { to: '/predictions', label: 'Prediction History', icon: History },
-  { to: '/hpc', label: 'HPC Benchmarks', icon: Cpu },
-  { to: '/analytics', label: 'Analytics', icon: BarChart3 },
-  { to: '/hospital', label: 'Hospital & Admin', icon: Building2 },
+  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, roles: ['user', 'doctor'] },
+  { to: '/patients', label: 'Patients / Profiles', icon: Users, roles: ['user', 'doctor'] },
+  { to: '/lab-reports', label: 'Lab Reports', icon: FlaskConical, roles: ['user', 'doctor'] },
+  { to: '/datasets', label: 'Datasets', icon: Database, roles: ['doctor'] },
+  { to: '/models', label: 'ML Models', icon: BrainCircuit, roles: ['doctor'] },
+  { to: '/predict', label: 'Risk Prediction', icon: Activity, roles: ['user', 'doctor'] },
+  { to: '/predictions', label: 'Prediction History', icon: History, roles: ['user', 'doctor'] },
+  { to: '/hpc', label: 'HPC Benchmarks', icon: Cpu, roles: ['doctor'] },
+  { to: '/analytics', label: 'Analytics', icon: BarChart3, roles: ['user', 'doctor'] },
+  { to: '/hospital', label: 'Hospital & Doctors', icon: Building2, roles: ['doctor'] },
 ]
 
 export default function Layout({ children, title, subtitle }) {
@@ -64,7 +64,8 @@ export default function Layout({ children, title, subtitle }) {
       </div>
 
       <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-        {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
+        {NAV_ITEMS.filter((item) => !item.roles || item.roles.includes(user?.role)).map(
+          ({ to, label, icon: Icon }) => (
           <NavLink
             key={to}
             to={to}

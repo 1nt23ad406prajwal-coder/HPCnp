@@ -39,7 +39,7 @@ def _resolve_model_and_records(data: dict):
 
 
 @hpc_bp.route("/hpc/sequential", methods=["POST"])
-@roles_required("administrator", "doctor", "laboratory_staff")
+@roles_required("doctor")
 def hpc_sequential():
     data = request.get_json(silent=True) or {}
     try:
@@ -66,7 +66,7 @@ def hpc_sequential():
 
 
 @hpc_bp.route("/hpc/parallel", methods=["POST"])
-@roles_required("administrator", "doctor", "laboratory_staff")
+@roles_required("doctor")
 def hpc_parallel():
     data = request.get_json(silent=True) or {}
     worker_count = data.get("worker_count") or os.cpu_count() or 4
@@ -107,10 +107,12 @@ def hpc_parallel():
 @token_required
 def hpc_benchmark():
     if request.method == "GET":
-        query = HPCBenchmark.query
-        if g.current_user.role != "administrator":
-            query = query.filter_by(run_by_user_id=g.current_user.id)
-        benchmarks = query.order_by(HPCBenchmark.created_at.desc()).limit(30).all()
+        benchmarks = (
+            HPCBenchmark.query.filter_by(run_by_user_id=g.current_user.id)
+            .order_by(HPCBenchmark.created_at.desc())
+            .limit(30)
+            .all()
+        )
         return (
             jsonify(
                 {
@@ -121,6 +123,9 @@ def hpc_benchmark():
             ),
             200,
         )
+
+    if g.current_user.role != "doctor":
+        return jsonify({"error": "Forbidden: insufficient role permissions."}), 403
 
     data = request.get_json(silent=True) or {}
     worker_count = int(data.get("worker_count") or os.cpu_count() or 4)

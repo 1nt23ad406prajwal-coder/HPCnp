@@ -11,7 +11,7 @@ export default function RegisterPage() {
     username: '',
     email: '',
     password: '',
-    role: 'laboratory_staff',
+    role: 'user',
     department: 'Endocrinology',
   })
   const [submitting, setSubmitting] = useState(false)
@@ -87,7 +87,7 @@ export default function RegisterPage() {
                 value={form.role}
                 onChange={(e) => setForm({ ...form, role: e.target.value })}
               >
-                <option value="laboratory_staff">Laboratory Staff</option>
+                <option value="user">User</option>
                 <option value="doctor">Doctor</option>
               </select>
             </div>

@@ -11,7 +11,7 @@ predictions_bp = Blueprint("predictions", __name__, url_prefix="/api")
 
 
 @predictions_bp.route("/predict", methods=["POST"])
-@roles_required("administrator", "doctor", "laboratory_staff")
+@roles_required("user", "doctor")
 def run_prediction():
     data = request.get_json(silent=True) or {}
     patient_id = data.get("patient_id")
@@ -102,8 +102,7 @@ def list_predictions():
         query = query.filter_by(patient_id=patient_id)
 
     preds = query.order_by(Prediction.created_at.desc()).all()
-    if user.role != "administrator":
-        preds = [p for p in preds if p.patient and can_access_patient(user, p.patient)]
+    preds = [p for p in preds if p.patient and can_access_patient(user, p.patient)]
 
     if risk_category:
         preds = [p for p in preds if risk_category in p.risk_category.lower()]

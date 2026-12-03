@@ -7,9 +7,8 @@ import { extractErrorMessage } from '../services/api'
 import MedicalDisclaimer from '../components/MedicalDisclaimer'
 
 const DEMO_ACCOUNTS = [
-  { label: 'Admin', username: 'admin', password: 'AdminPass123!' },
+  { label: 'User', username: 'user_demo', password: 'UserPass123!' },
   { label: 'Doctor', username: 'dr_sharma', password: 'DoctorPass123!' },
-  { label: 'Lab Staff', username: 'lab_tech', password: 'LabPass123!' },
 ]
 
 export default function LoginPage() {
@@ -92,7 +91,7 @@ export default function LoginPage() {
             <p className="text-xs font-semibold text-slate-500 mb-2">
               Local Demo Credentials (Seeded):
             </p>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 gap-2">
               {DEMO_ACCOUNTS.map((acc) => (
                 <button
                   key={acc.label}

@@ -41,11 +41,10 @@ def seed_database(train_initial_models: bool = True) -> None:
             db.session.add(hospital)
             db.session.flush()
 
-        # 2. Default Staff Accounts (Synthetic Educational Demo Credentials)
+        # 2. Default Accounts (User and Doctor Roles)
         demo_users = [
-            ("admin", "admin@glucohpc-demo.edu", "AdminPass123!", "System Administrator", "administrator"),
             ("dr_sharma", "dr.sharma@glucohpc-demo.edu", "DoctorPass123!", "Dr. Aarav Sharma", "doctor"),
-            ("lab_tech", "lab@glucohpc-demo.edu", "LabPass123!", "Priya Nair (Lab Tech)", "laboratory_staff"),
+            ("user_demo", "user@glucohpc-demo.edu", "UserPass123!", "Priya Nair (User)", "user"),
         ]
         created_users = {}
         for uname, email, pwd, full_name, role in demo_users:
@@ -129,13 +128,14 @@ def seed_database(train_initial_models: bool = True) -> None:
                 },
             ]
             for idx, sp in enumerate(synthetic_patients):
+                is_user_owned = idx == 2
                 creator_id = (
-                    created_users["lab_tech"].id if idx == 2 else created_users["admin"].id
+                    created_users["user_demo"].id if is_user_owned else created_users["dr_sharma"].id
                 )
                 p = Patient(
                     patient_uid=sp["patient_uid"],
                     hospital_id=hospital.id,
-                    assigned_doctor_id=doctor.id,
+                    assigned_doctor_id=None if is_user_owned else doctor.id,
                     created_by_user_id=creator_id,
                     full_name=sp["full_name"],
                     age=sp["age"],
@@ -148,7 +148,7 @@ def seed_database(train_initial_models: bool = True) -> None:
                 lr = LabReport(
                     report_uid=f"LAB-{uuid.uuid4().hex[:8].upper()}",
                     patient_id=p.id,
-                    entered_by_user_id=created_users["lab_tech"].id,
+                    entered_by_user_id=creator_id,
                     test_date=datetime.now(timezone.utc),
                     test_name="Fasting Metabolic & Glycemic Panel (Synthetic)",
                     parameters_json=json.dumps(sp["lab"]),
@@ -195,7 +195,7 @@ def seed_database(train_initial_models: bool = True) -> None:
                 num_rows=report["num_rows"],
                 num_columns=report["num_columns"],
                 is_active=True,
-                uploaded_by_user_id=created_users["admin"].id,
+                uploaded_by_user_id=created_users["dr_sharma"].id,
                 validation_report_json=json.dumps(report),
             )
             db.session.add(dataset)
@@ -223,7 +223,7 @@ def seed_database(train_initial_models: bool = True) -> None:
                         "class_distribution": validated["class_distribution"],
                     }
                 ),
-                configured_by_user_id=created_users["admin"].id,
+                configured_by_user_id=created_users["dr_sharma"].id,
             )
             db.session.add(cfg)
             db.session.flush()
@@ -288,7 +288,7 @@ def seed_database(train_initial_models: bool = True) -> None:
                     artifact_path=m["artifact_path"],
                     is_active=is_best,
                     is_calibrated=m["is_calibrated"],
-                    trained_by_user_id=created_users["admin"].id,
+                    trained_by_user_id=created_users["dr_sharma"].id,
                 )
                 db.session.add(db_m)
                 db.session.flush()

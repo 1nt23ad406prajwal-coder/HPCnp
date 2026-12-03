@@ -9,8 +9,6 @@ patients_bp = Blueprint("patients", __name__, url_prefix="/api")
 
 
 def can_access_patient(user: User, patient: Patient) -> bool:
-    if user.role == "administrator":
-        return True
     if patient.created_by_user_id == user.id:
         return True
     if user.role == "doctor" and user.doctor_profile:
@@ -24,7 +22,7 @@ def _generate_patient_uid() -> str:
 
 
 @patients_bp.route("/patients", methods=["POST"])
-@roles_required("administrator", "doctor", "laboratory_staff")
+@roles_required("user", "doctor")
 def create_patient():
     data = request.get_json(silent=True) or {}
     full_name = (data.get("full_name") or "").strip()
@@ -87,14 +85,13 @@ def list_patients():
     doctor_id = request.args.get("doctor_id", type=int)
 
     query = Patient.query
-    if user.role != "administrator":
-        if user.role == "doctor" and user.doctor_profile:
-            doc_id = user.doctor_profile.id
-            query = query.filter(
-                (Patient.assigned_doctor_id == doc_id) | (Patient.created_by_user_id == user.id)
-            )
-        else:
-            query = query.filter(Patient.created_by_user_id == user.id)
+    if user.role == "doctor" and user.doctor_profile:
+        doc_id = user.doctor_profile.id
+        query = query.filter(
+            (Patient.assigned_doctor_id == doc_id) | (Patient.created_by_user_id == user.id)
+        )
+    else:
+        query = query.filter(Patient.created_by_user_id == user.id)
 
     if gender:
         query = query.filter(db.func.lower(Patient.gender) == gender)
@@ -125,7 +122,7 @@ def get_patient(patient_id: int):
 
 
 @patients_bp.route("/patients/<int:patient_id>", methods=["PUT"])
-@roles_required("administrator", "doctor", "laboratory_staff")
+@roles_required("user", "doctor")
 def update_patient(patient_id: int):
     patient = db.session.get(Patient, patient_id)
     if not patient:
@@ -162,7 +159,7 @@ def update_patient(patient_id: int):
 
 
 @patients_bp.route("/patients/<int:patient_id>", methods=["DELETE"])
-@roles_required("administrator", "doctor")
+@roles_required("doctor")
 def delete_patient(patient_id: int):
     patient = db.session.get(Patient, patient_id)
     if not patient:

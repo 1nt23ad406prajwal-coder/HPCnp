@@ -8,7 +8,7 @@ def utcnow():
     return datetime.now(timezone.utc)
 
 
-VALID_ROLES = ("administrator", "doctor", "laboratory_staff")
+VALID_ROLES = ("user", "doctor")
 
 
 class Hospital(db.Model):
@@ -47,7 +47,7 @@ class User(db.Model):
     email = db.Column(db.String(150), unique=True, nullable=False, index=True)
     password_hash = db.Column(db.String(256), nullable=False)
     full_name = db.Column(db.String(150), nullable=False)
-    role = db.Column(db.String(32), nullable=False, default="laboratory_staff")
+    role = db.Column(db.String(32), nullable=False, default="user")
     hospital_id = db.Column(db.Integer, db.ForeignKey("hospitals.id"), nullable=True)
     is_active = db.Column(db.Boolean, default=True, nullable=False)
     created_at = db.Column(db.DateTime(timezone=True), default=utcnow, nullable=False)

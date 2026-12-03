@@ -198,7 +198,7 @@ export default function PatientsPage() {
                       >
                         <Edit2 className="w-4 h-4" />
                       </button>
-                      {(user?.role === 'administrator' || user?.role === 'doctor') && (
+                      {user?.role === 'doctor' && (
                         <button
                           onClick={() => handleDelete(p)}
                           className="p-1.5 text-slate-500 hover:text-rose-600 inline-flex"

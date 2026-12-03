@@ -1,7 +1,9 @@
 import re
+import uuid
+from datetime import datetime, timezone
 from flask import Blueprint, g, jsonify, request
 from backend.extensions import db
-from backend.models import Doctor, Hospital, User, VALID_ROLES
+from backend.models import Doctor, Hospital, Patient, User, VALID_ROLES
 from backend.services.auth_service import generate_token, log_audit, roles_required, token_required
 
 auth_bp = Blueprint("auth", __name__, url_prefix="/api")
@@ -16,7 +18,7 @@ def register():
     email = (data.get("email") or "").strip().lower()
     password = data.get("password") or ""
     full_name = (data.get("full_name") or "").strip()
-    requested_role = (data.get("role") or "laboratory_staff").strip().lower()
+    requested_role = (data.get("role") or "user").strip().lower()
 
     if not username or len(username) < 3:
         return jsonify({"error": "Username must be at least 3 characters."}), 400
@@ -28,19 +30,6 @@ def register():
         return jsonify({"error": "Password must be at least 6 characters."}), 400
     if requested_role not in VALID_ROLES:
         return jsonify({"error": f"Invalid role. Allowed: {list(VALID_ROLES)}"}), 400
-
-    # Security: prevent public self-registration as administrator when an admin already exists
-    if requested_role == "administrator":
-        existing_admin = User.query.filter_by(role="administrator").first()
-        if existing_admin is not None:
-            return (
-                jsonify(
-                    {
-                        "error": "Administrator accounts can only be created by an existing administrator."
-                    }
-                ),
-                403,
-            )
 
     if User.query.filter((User.username == username) | (User.email == email)).first():
         return jsonify({"error": "Username or email is already registered."}), 409
@@ -73,6 +62,17 @@ def register():
             specialization=(data.get("specialization") or "Diabetology").strip(),
         )
         db.session.add(doctor)
+    elif requested_role == "user":
+        year = datetime.now(timezone.utc).year
+        self_patient = Patient(
+            patient_uid=f"PAT-{year}-{uuid.uuid4().hex[:6].upper()}",
+            hospital_id=hospital_id,
+            created_by_user_id=user.id,
+            full_name=full_name,
+            contact_email=email,
+            is_synthetic=True,
+        )
+        db.session.add(self_patient)
 
     db.session.commit()
     token = generate_token(user)
@@ -98,7 +98,7 @@ def login():
         return jsonify({"error": "Invalid username/email or password."}), 401
 
     if not user.is_active:
-        return jsonify({"error": "Account is deactivated. Contact an administrator."}), 403
+        return jsonify({"error": "Account is deactivated."}), 403
 
     token = generate_token(user)
     log_audit("user_login", "user", user.id, user=user)
@@ -119,14 +119,14 @@ def get_current_user():
 
 
 @auth_bp.route("/users", methods=["GET"])
-@roles_required("administrator")
+@roles_required("doctor")
 def list_users():
     users = User.query.order_by(User.created_at.desc()).all()
     return jsonify({"users": [u.to_dict() for u in users]}), 200
 
 
 @auth_bp.route("/users/<int:user_id>/role", methods=["PUT"])
-@roles_required("administrator")
+@roles_required("doctor")
 def update_user_role(user_id: int):
     target_user = db.session.get(User, user_id)
     if not target_user:
